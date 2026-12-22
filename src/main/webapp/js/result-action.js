@@ -1,148 +1,148 @@
 'use strict';
-// create vue.js based table
+// table of the findings of a build
 (function () {
-    const actionUrl = new URL(document.currentScript.dataset.actionUrl, window.location.origin);
-    if (!(actionUrl.origin === window.location.origin
-            && /^https?:$/.test(actionUrl.protocol)
-            && actionUrl.pathname.startsWith(`${document.head.dataset.rooturl}/$stapler/bound/`)
-    )) {
-        throw new Error('malicious URL in data-action-url detected!');
-    }
+    const script = document.currentScript;
+    const { load, element, escape, fillBar, labelOf, levelBadge, createTable } = window.dependencyTrackResults;
 
-    const crumbHeaderName = document.head.dataset.crumbHeader || 'Jenkins-Crumb';
-    const crumbValue = document.head.dataset.crumbValue || document.currentScript.dataset.crumbValue || '';
-
-    /**
-     * update severity-bar
-     * 
-     * @param {object[]} items
-     */
-    function updateCounter(items) {
-        this.countBySeverity.CRITICAL = items.filter(finding => finding.vulnerability.severity === 'CRITICAL').length;
-        this.countBySeverity.HIGH = items.filter(finding => finding.vulnerability.severity === 'HIGH').length;
-        this.countBySeverity.MEDIUM = items.filter(finding => finding.vulnerability.severity === 'MEDIUM').length;
-        this.countBySeverity.LOW = items.filter(finding => finding.vulnerability.severity === 'LOW').length;
-        this.countBySeverity.INFO = items.filter(finding => finding.vulnerability.severity === 'INFO').length;
-        this.countBySeverity.UNASSIGNED = items.filter(finding => finding.vulnerability.severity === 'UNASSIGNED').length;
-    }
+    const LINKS = {
+        NVD: { name: 'NVD', url: 'https://nvd.nist.gov/vuln/detail/' },
+        OSSINDEX: { name: 'Sonatype OSS INDEX', url: 'https://ossindex.sonatype.org/vuln/' },
+        NPM: { name: 'npm', url: 'https://www.npmjs.com/advisories/' },
+        GITHUB: { name: 'GitHub Advisories', url: 'https://github.com/advisories/' },
+        VULNDB: { name: 'VulnDB', url: 'https://vulndb.cyberriskanalytics.com/vulnerabilities/' },
+        SNYK: { name: 'Snyk', url: 'https://security.snyk.io/vuln/' },
+        OSV: { name: 'Open Source Vulnerabilities', url: 'https://osv.dev/vulnerability/' },
+        GSD: { name: 'Global Security Database', url: 'https://gsd.id/' },
+    };
 
     /**
-     * Trigger pagination to update the number of buttons/pages due to filtering
-     * 
-     * @param {object[]} items
+     * Renders a link to a page of another site, or the text if there is no page.
+     *
+     * @param {HTMLTableElement} table
+     * @param {string|null} href
+     * @param {string} site
+     * @param {string} text
+     * @returns {string}
      */
-    function updatePaging(items) {
-        this.rows = items.length;
-        this.currentPage = 1;
+    function link(table, href, site, text) {
+        if (!href) {
+            return escape(text);
+        }
+        const title = table.dataset.linkTitle.replace('{0}', site);
+        return `<a href="${escape(href)}" title="${escape(title)}" rel="noopener noreferrer" referrerpolicy="no-referrer">${escape(text)}</a>`;
     }
 
-    const app = new Vue({
-        el: '#app',
-        data: {
-            rows: 0,
-            perPage: 10,
-            currentPage: 1,
-            isBusy: false,
-            sortBy: 'vulnerability.severityRank',
-            sortDesc: false,
-            filter: null,
-            filterOn: [],
-            fields: [
-                { key: 'component.name', label: 'Name', sortable: true },
-                { key: 'component.version', label: 'Version', sortable: true },
-                { key: 'component.group', label: 'Group', sortable: true },
-                { key: 'vulnerability.vulnId', label: 'Vulnerability', sortable: true },
-                { key: 'vulnerability.aliases', label: 'Aliases', sortable: false },
-                { key: 'vulnerability.severityRank', label: 'Severity', sortable: true },
-                { key: 'vulnerability.cweId', label: 'CWE', sortable: true },
-            ],
-            countBySeverity: {
-                CRITICAL: 0,
-                HIGH: 0,
-                MEDIUM: 0,
-                LOW: 0,
-                INFO: 0,
-                UNASSIGNED: 0
-            }
-        },
-        methods: {
-            items(ctx, callback) {
-                return window.fetch(`${actionUrl.href}/getFindingsJson`, {
-                    method: 'POST',
-                    mode: 'same-origin',
-                    credentials: 'same-origin',
-                    cache: 'default',
-                    body: '[]',
-                    headers: new Headers([
-                        ['Content-Type', 'application/x-stapler-method-invocation;charset=UTF-8'],
-                        ['Crumb', crumbValue],
-                        [crumbHeaderName, crumbValue],
-                    ]),
-                })
-                .then(response => {
-                    if (response.ok) {
-                        return response.json().then(data => Array.isArray(data) ? data : []);
-                    } else {
-                        throw new Error(`HTTP error! status: ${response.status}`);
-                    }
-                }).then(items => {
-                    updatePaging.call(this, items);
-                    updateCounter.call(this, items);
-                    return items;
-                });
-            },
-            onFiltered(filteredItems) {
-                updatePaging.call(this, filteredItems);
-                updateCounter.call(this, filteredItems);
-            },
-            matchesFilter(item, term) {
-                const keys = this.filterOn.length ? this.filterOn : this.fields.map(field => field.key);
-                const accessPaths = { };
-                keys.forEach(key => {
-                    const parts = key.split('.');
-                    if (accessPaths[parts[0]] === undefined) {
-                        accessPaths[parts[0]] = [parts[1]];
-                    } else {
-                        accessPaths[parts[0]].push(parts[1]);
-                    }
-                });
-                const searchValues = [];
-                Object.entries(accessPaths).forEach(p1 => {
-                    p1[1].forEach(p2 => {
-                        let searchValue;
-                        if (p1[0] === 'vulnerability' && p2 === 'severityRank') {
-                            searchValue = item.vulnerability.severity;
-                        } else {
-                            searchValue = item[p1[0]][p2].toString();
-                        }
-                        if (searchValue) {
-                            searchValues.push(searchValue.toLowerCase());
-                        }
-                    });
-                });
-                return searchValues.some(value => value.includes(term.trim().toLowerCase()));
-            }
-        },
-    });
+    /**
+     * Creates the details of a finding, shown below its row.
+     *
+     * @param {HTMLTableElement} table
+     * @param {object} finding
+     * @returns {HTMLElement}
+     */
+    function details(table, finding) {
+        const vulnerability = finding.vulnerability;
+        const container = element('div', 'dt-finding-details');
+        if (vulnerability.title) {
+            container.append(element('h3', 'dt-finding-details__title', vulnerability.title));
+        }
+        if (vulnerability.subtitle) {
+            container.append(element('p', 'dt-finding-details__subtitle', vulnerability.subtitle));
+        }
+        if (vulnerability.description) {
+            container.append(element('p', 'dt-finding-details__text', vulnerability.description));
+        }
+        if (vulnerability.recommendation) {
+            container.append(element('h4', 'dt-finding-details__heading', table.dataset.recommendationLabel));
+            container.append(element('p', 'dt-finding-details__text', vulnerability.recommendation));
+        }
+        if (finding.analysis?.state) {
+            const state = element('p', 'dt-finding-details__state');
+            state.append(element('strong', null, `${table.dataset.analysisStateLabel}: `), finding.analysis.state);
+            container.append(state);
+        }
+        return container;
+    }
 
-    window.fetch(`${document.head.dataset.rooturl}/i18n/resourceBundle/?baseName=org.jenkinsci.plugins.DependencyTrack.ResultAction.index`, {
-        mode: 'same-origin',
-        credentials: 'same-origin',
-        cache: 'default',
-        headers: new Headers([
-            ['Content-Type', 'application/json'],
-            ['Crumb', crumbValue],
-            [crumbHeaderName, crumbValue],
-        ]),
-    })
-    .then(response => response.ok ? response.json().then(json => json.data) : {})
-    .then(i18n => {
-        app.fields.find(field => field.key === 'component.name').label = i18n['filter.value.name'];
-        app.fields.find(field => field.key === 'component.version').label = i18n['filter.value.version'];
-        app.fields.find(field => field.key === 'component.group').label = i18n['filter.value.group'];
-        app.fields.find(field => field.key === 'vulnerability.vulnId').label = i18n['filter.value.vuln'];
-        app.fields.find(field => field.key === 'vulnerability.aliases').label = i18n['filter.value.aliases'];
-        app.fields.find(field => field.key === 'vulnerability.severityRank').label = i18n['filter.value.severity'];
-        app.fields.find(field => field.key === 'vulnerability.cweId').label = i18n['filter.value.cwe'];
+    const table = document.getElementById('findings-table');
+    const bar = document.getElementById('findings-bar');
+
+    load(script, 'getFindingsJson').then(findings => {
+        fillBar(bar, findings.map(finding => finding.vulnerability.severity));
+        const api = createTable(table, findings, [
+            {
+                data: null,
+                orderable: false,
+                searchable: false,
+                className: 'dt-control-cell',
+                render: () => `<button type="button" class="jenkins-button jenkins-button--tertiary dt-toggle" aria-expanded="false" aria-label="${escape(table.dataset.detailsLabel)}">+</button>`,
+            },
+            { data: 'component.name', render: (value, type) => type === 'display' ? escape(value) : value },
+            { data: 'component.version', render: (value, type) => type === 'display' ? escape(value) : value },
+            { data: 'component.group', render: (value, type) => type === 'display' ? escape(value) : value },
+            {
+                data: 'vulnerability.vulnId',
+                render: (value, type, finding) => {
+                    if (type !== 'display') {
+                        return type === 'sort' ? value : `${value} ${finding.vulnerability.source}`;
+                    }
+                    const source = finding.vulnerability.source;
+                    const site = LINKS[source];
+                    const href = site ? site.url + encodeURIComponent(value) : null;
+                    return `<span class="dt-source">${escape(source)}</span> ${link(table, href, site?.name, value)}`;
+                },
+            },
+            {
+                data: 'vulnerability.aliases',
+                orderable: false,
+                render: (value, type) => {
+                    const aliases = Array.isArray(value) ? value : [];
+                    return type === 'display' ? aliases.map(escape).join('<br>') : aliases.join(' ');
+                },
+            },
+            {
+                data: 'vulnerability.severityRank',
+                className: 'dt-left',
+                render: (value, type, finding) => {
+                    const severity = finding.vulnerability.severity;
+                    if (type === 'display') {
+                        return levelBadge(bar, severity);
+                    }
+                    return type === 'filter' ? labelOf(bar, severity) : value;
+                },
+            },
+            {
+                data: 'vulnerability.cweId',
+                className: 'dt-left',
+                render: (value, type, finding) => {
+                    if (!value) {
+                        return '';
+                    }
+                    const text = `CWE-${value} ${finding.vulnerability.cweName ?? ''}`.trim();
+                    if (type !== 'display') {
+                        return type === 'sort' ? value : text;
+                    }
+                    return link(table, `https://cwe.mitre.org/data/definitions/${encodeURIComponent(value)}.html`, 'MITRE', text);
+                },
+            },
+        ], [[6, 'asc']]);
+
+        table.querySelector('tbody').addEventListener('click', event => {
+            const button = event.target.closest('button.dt-toggle');
+            if (!button) {
+                return;
+            }
+            const row = api.row(button.closest('tr'));
+            if (row.child.isShown()) {
+                row.child.hide();
+                button.textContent = '+';
+                button.setAttribute('aria-expanded', 'false');
+            } else {
+                row.child(details(table, row.data())).show();
+                button.textContent = '−';
+                button.setAttribute('aria-expanded', 'true');
+            }
+        });
+    }).catch(error => {
+        table.replaceWith(element('p', 'dt-error', `${table.dataset.errorLabel} ${error.message}`));
     });
 })();

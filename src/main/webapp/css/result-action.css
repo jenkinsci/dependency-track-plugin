@@ -1,35 +1,110 @@
 /*
-Support for dark Theme of Jenkins in combination with bootstrap
+Pages of the findings and the policy violations of a build
 */
-body, #app .table, #app .card {
-    background-color: var(--background, #fff);
-    color: var(--text-color, #212529);
-    hyphens: auto;
+.dt-warning {
+    margin-bottom: var(--section-padding, 1.625rem);
 }
-#app .table-hover tbody tr:hover {
-    background-color: var(--even-row-color, rgba(0,0,0,.075));
-    color: var(--text-color, #212529);
+
+/* bar of the counts per severity or state */
+.dt-bar {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 1rem;
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5rem;
 }
-#app input.form-control, #app input.form-control:focus {
-    background-color: var(--input-color, #fff);
-    color: var(--text-color, #495057);
+.dt-bar[hidden], .dt-bar > [hidden] {
+    display: none;
 }
-#app .page-item:not(.active) .page-link {
-    background-color: var(--brightest-bg-color);
+.dt-bar > span {
+    flex-basis: 0;
+    min-width: 2rem;
+    text-align: center;
+    color: var(--white, #fff);
 }
-/*
-adjust bootstrap-colors for severities
-*/
-#app .progress-bar.bg-warning {
-    background-color: #fd8c00 !important;
+
+/* colours of the severities and states, in the bar and in the badges of the table */
+.dt-level--critical, .dt-level--fail {
+    background-color: var(--red, #e6001f);
 }
-#app .progress-bar.bg-primary {
-    background-color: #ffc107 !important;
+.dt-level--high, .dt-level--warn {
+    background-color: var(--orange, #fd8c00);
 }
-#app .badge.badge-warning {
-    background-color: #fd8c00;
-    color: #fff;
+.dt-level--medium {
+    background-color: var(--yellow, #ffc107);
+    color: var(--black, #000) !important;
 }
-#app .badge.badge-primary {
-    background-color: #ffc107;
+.dt-level--low {
+    background-color: var(--green, #1ea64b);
+}
+.dt-level--info {
+    background-color: var(--blue, #0b6aa2);
+}
+.dt-level--unassigned {
+    background-color: var(--text-color-secondary, #6c757d);
+}
+.dt-level {
+    display: inline-block;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    color: var(--white, #fff);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    white-space: nowrap;
+}
+
+/* source of a vulnerability or type of a violation */
+.dt-source {
+    display: inline-block;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background-color: var(--button-background, rgba(175, 175, 207, 0.175));
+    color: var(--text-color, #333);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+}
+
+/* button that shows the details of a finding */
+.dt-results .dt-control-cell {
+    width: 2.5rem;
+}
+.dt-results .dt-toggle {
+    min-height: 1.75rem;
+    min-width: 1.75rem;
+    padding: 0;
+}
+
+/* details of a finding */
+.dt-finding-details {
+    padding: 0.5rem 0.75rem;
+    border-left: 3px solid var(--blue, #0b6aa2);
+    white-space: normal;
+}
+.dt-finding-details__title {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+}
+.dt-finding-details__subtitle {
+    margin: 0 0 0.5rem;
+    color: var(--text-color-secondary, #6c757d);
+}
+.dt-finding-details__heading {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 0.875rem;
+}
+.dt-finding-details__text {
+    margin: 0 0 0.5rem;
+    white-space: pre-line;
+}
+.dt-finding-details__state {
+    margin: 0.5rem 0 0;
+}
+
+.dt-error {
+    color: var(--error-color, #e6001f);
 }

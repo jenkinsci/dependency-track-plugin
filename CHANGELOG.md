@@ -4,6 +4,7 @@
 ### ⚠ Breaking
 ### ⭐ New Features
 ### 🐞 Bugs Fixed
+- Show the findings and policy violations of a build when Jenkins enforces its Content Security Policy. The tables use the data-tables-api plugin instead of Vue.js and Bootstrap. ([#523](https://github.com/jenkinsci/dependency-track-plugin/issues/523))
 
 ## [v7.2.0] - 2026-10-09
 ### ⚠ Breaking

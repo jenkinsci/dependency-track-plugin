@@ -298,48 +298,9 @@
                             <nonFilteredFileExtensions>js</nonFilteredFileExtensions>
                             <resources>
                                 <resource>
-                                    <directory>node_modules/bootstrap-vue/dist</directory>
-                                    <includes>
-                                        <include>bootstrap-vue.min.js</include>
-                                        <include>bootstrap-vue-icons.min.js</include>
-                                    </includes>
-                                </resource>
-                                <resource>
-                                    <directory>node_modules/vue/dist</directory>
-                                    <includes>
-                                        <include>vue.min.js</include>
-                                    </includes>
-                                </resource>
-                                <resource>
                                     <directory>node_modules/echarts/dist</directory>
                                     <includes>
                                         <include>echarts.esm.min.js</include>
-                                    </includes>
-                                </resource>
-                            </resources>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>copy-css-libs</id>
-                        <phase>process-resources</phase>
-                        <goals>
-                            <goal>copy-resources</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>${basedir}/src/main/webapp/css</outputDirectory>
-                            <changeDetection>content</changeDetection>
-                            <nonFilteredFileExtensions>css</nonFilteredFileExtensions>
-                            <resources>
-                                <resource>
-                                    <directory>node_modules/bootstrap/dist/css</directory>
-                                    <includes>
-                                        <include>bootstrap.min.css</include>
-                                    </includes>
-                                </resource>
-                                <resource>
-                                    <directory>node_modules/bootstrap-vue/dist</directory>
-                                    <includes>
-                                        <include>bootstrap-vue.min.css</include>
                                     </includes>
                                 </resource>
                             </resources>
@@ -361,12 +322,7 @@
                             <rules>
                                 <requireFilesExist>
                                     <files>
-                                        <file>${project.build.directory}/${project.build.finalName}/js/libs/bootstrap-vue.min.js</file>
-                                        <file>${project.build.directory}/${project.build.finalName}/js/libs/bootstrap-vue-icons.min.js</file>
-                                        <file>${project.build.directory}/${project.build.finalName}/js/libs/vue.min.js</file>
                                         <file>${project.build.directory}/${project.build.finalName}/js/libs/echarts.esm.min.js</file>
-                                        <file>${project.build.directory}/${project.build.finalName}/css/bootstrap.min.css</file>
-                                        <file>${project.build.directory}/${project.build.finalName}/css/bootstrap-vue.min.css</file>
                                     </files>
                                 </requireFilesExist>
                             </rules>
@@ -447,6 +403,11 @@
             <groupId>org.jenkins-ci.plugins</groupId>
             <artifactId>plain-credentials</artifactId>
             <version>199.v9f8e1f741799</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jenkins.plugins</groupId>
+            <artifactId>data-tables-api</artifactId>
+            <version>2.3.8-1570.v1cb_1cd2a_0fb_c</version>
         </dependency>
         <dependency>
             <groupId>io.jenkins.plugins</groupId>
