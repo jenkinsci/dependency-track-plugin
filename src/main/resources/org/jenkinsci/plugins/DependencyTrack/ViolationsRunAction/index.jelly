@@ -3,43 +3,45 @@
 
     <st:header name="viewport" value="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
-    <l:layout title="${%page.title(it.displayName, it.run.parent.displayName, it.run.displayName)}">
+    <l:userExperimentalFlag var="newBuildPage" flagClassName="jenkins.model.experimentalflags.NewBuildPageUserExperimentalFlag"/>
 
-        <l:side-panel>
-            <st:include page="sidepanel.jelly" it="${it.run}" optional="true" />
-        </l:side-panel>
+    <l:run-subpage>
+        <st:adjunct includes="io.jenkins.plugins.data-tables"/>
+        <link rel="stylesheet" href="${resURL}/plugin/dependency-track/css/result-action.css?v=${it.versionHash}" />
+        <script type="text/javascript" src="${resURL}/plugin/dependency-track/js/results-table.js?v=${it.versionHash}" defer="defer"></script>
+        <script type="text/javascript" src="${resURL}/plugin/dependency-track/js/violations-action.js?v=${it.versionHash}" defer="defer" data-action-url="${it.bindUrl}" data-crumb-value="${it.crumb}"></script>
 
-        <l:main-panel>
-            <st:adjunct includes="io.jenkins.plugins.data-tables"/>
-            <link rel="stylesheet" href="${resURL}/plugin/dependency-track/css/result-action.css?v=${it.versionHash}" />
-            <script type="text/javascript" src="${resURL}/plugin/dependency-track/js/results-table.js?v=${it.versionHash}" defer="defer"></script>
-            <script type="text/javascript" src="${resURL}/plugin/dependency-track/js/violations-action.js?v=${it.versionHash}" defer="defer" data-action-url="${it.bindUrl}" data-crumb-value="${it.crumb}"></script>
+        <j:choose>
+            <j:when test="${newBuildPage}">
+                <l:app-bar title="${it.displayName}" headingLevel="h2"/>
+            </j:when>
+            <j:otherwise>
+                <l:app-bar title="${%page.title(it.displayName, it.run.parent.displayName, it.run.displayName)}"/>
+            </j:otherwise>
+        </j:choose>
+        <div class="jenkins-alert jenkins-alert-warning dt-warning" role="alert">
+            ${%page.globalwarning.1} <j:if test="${it.dependencyTrackUrl != null and !it.dependencyTrackUrl.isEmpty()}">${%page.globalwarning.2(it.dependencyTrackUrl + '/projects/' + it.projectId + '/policyViolations', '')}</j:if>
+        </div>
 
-            <h1>${%page.title(it.displayName, it.run.parent.displayName, it.run.displayName)}</h1>
-            <div class="jenkins-alert jenkins-alert-warning dt-warning" role="alert">
-                ${%page.globalwarning.1} <j:if test="${it.dependencyTrackUrl != null and !it.dependencyTrackUrl.isEmpty()}">${%page.globalwarning.2(it.dependencyTrackUrl + '/projects/' + it.projectId + '/policyViolations', '')}</j:if>
-            </div>
+        <div id="violations-bar" class="dt-bar" role="group" aria-label="${%findingsbar.description}" hidden="hidden">
+            <span class="dt-level--fail" data-level="FAIL" data-label="${%severity.fail}" title="${%findingsbar.title.fail}"/>
+            <span class="dt-level--warn" data-level="WARN" data-label="${%severity.warn}" title="${%findingsbar.title.warn}"/>
+            <span class="dt-level--info" data-level="INFO" data-label="${%severity.info}" title="${%findingsbar.title.info}"/>
+        </div>
 
-            <div id="violations-bar" class="dt-bar" role="group" aria-label="${%findingsbar.description}" hidden="hidden">
-                <span class="dt-level--fail" data-level="FAIL" data-label="${%severity.fail}" title="${%findingsbar.title.fail}"/>
-                <span class="dt-level--warn" data-level="WARN" data-label="${%severity.warn}" title="${%findingsbar.title.warn}"/>
-                <span class="dt-level--info" data-level="INFO" data-label="${%severity.info}" title="${%findingsbar.title.info}"/>
-            </div>
-
-            <table id="violations-table" class="table table-hover dt-results" style="width: 100%"
-                   data-empty-label="${%empty.label}"
-                   data-error-label="${%error.label}">
-                <thead>
-                    <tr>
-                        <th>${%filter.value.name}</th>
-                        <th>${%filter.value.version}</th>
-                        <th>${%filter.value.group}</th>
-                        <th>${%filter.value.policyName}</th>
-                        <th>${%filter.value.type}</th>
-                        <th>${%filter.value.state}</th>
-                    </tr>
-                </thead>
-            </table>
-        </l:main-panel>
-    </l:layout>
+        <table id="violations-table" class="table table-hover dt-results" style="width: 100%"
+               data-empty-label="${%empty.label}"
+               data-error-label="${%error.label}">
+            <thead>
+                <tr>
+                    <th>${%filter.value.name}</th>
+                    <th>${%filter.value.version}</th>
+                    <th>${%filter.value.group}</th>
+                    <th>${%filter.value.policyName}</th>
+                    <th>${%filter.value.type}</th>
+                    <th>${%filter.value.state}</th>
+                </tr>
+            </thead>
+        </table>
+    </l:run-subpage>
 </j:jelly>

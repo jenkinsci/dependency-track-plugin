@@ -3,52 +3,54 @@
 
     <st:header name="viewport" value="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
-    <l:layout title="${%page.title(it.displayName, it.run.parent.displayName, it.run.displayName)}">
+    <l:userExperimentalFlag var="newBuildPage" flagClassName="jenkins.model.experimentalflags.NewBuildPageUserExperimentalFlag"/>
 
-        <l:side-panel>
-            <st:include page="sidepanel.jelly" it="${it.run}" optional="true" />
-        </l:side-panel>
+    <l:run-subpage>
+        <st:adjunct includes="io.jenkins.plugins.data-tables"/>
+        <link rel="stylesheet" href="${resURL}/plugin/dependency-track/css/result-action.css?v=${it.versionHash}" />
+        <script type="text/javascript" src="${resURL}/plugin/dependency-track/js/results-table.js?v=${it.versionHash}" defer="defer"></script>
+        <script type="text/javascript" src="${resURL}/plugin/dependency-track/js/result-action.js?v=${it.versionHash}" defer="defer" data-action-url="${it.bindUrl}" data-crumb-value="${it.crumb}"></script>
 
-        <l:main-panel>
-            <st:adjunct includes="io.jenkins.plugins.data-tables"/>
-            <link rel="stylesheet" href="${resURL}/plugin/dependency-track/css/result-action.css?v=${it.versionHash}" />
-            <script type="text/javascript" src="${resURL}/plugin/dependency-track/js/results-table.js?v=${it.versionHash}" defer="defer"></script>
-            <script type="text/javascript" src="${resURL}/plugin/dependency-track/js/result-action.js?v=${it.versionHash}" defer="defer" data-action-url="${it.bindUrl}" data-crumb-value="${it.crumb}"></script>
+        <j:choose>
+            <j:when test="${newBuildPage}">
+                <l:app-bar title="${it.displayName}" headingLevel="h2"/>
+            </j:when>
+            <j:otherwise>
+                <l:app-bar title="${%page.title(it.displayName, it.run.parent.displayName, it.run.displayName)}"/>
+            </j:otherwise>
+        </j:choose>
+        <div class="jenkins-alert jenkins-alert-warning dt-warning" role="alert">
+            ${%page.globalwarning.1} <j:if test="${it.dependencyTrackUrl != null and !it.dependencyTrackUrl.isEmpty()}">${%page.globalwarning.2(it.dependencyTrackUrl + '/projects/' + it.projectId + '/findings', '')}</j:if>
+        </div>
 
-            <h1>${%page.title(it.displayName, it.run.parent.displayName, it.run.displayName)}</h1>
-            <div class="jenkins-alert jenkins-alert-warning dt-warning" role="alert">
-                ${%page.globalwarning.1} <j:if test="${it.dependencyTrackUrl != null and !it.dependencyTrackUrl.isEmpty()}">${%page.globalwarning.2(it.dependencyTrackUrl + '/projects/' + it.projectId + '/findings', '')}</j:if>
-            </div>
+        <div id="findings-bar" class="dt-bar" role="group" aria-label="${%findingsbar.description}" hidden="hidden">
+            <span class="dt-level--critical" data-level="CRITICAL" data-label="${%severity.critical}" title="${%findingsbar.title.critical}"/>
+            <span class="dt-level--high" data-level="HIGH" data-label="${%severity.high}" title="${%findingsbar.title.high}"/>
+            <span class="dt-level--medium" data-level="MEDIUM" data-label="${%severity.medium}" title="${%findingsbar.title.medium}"/>
+            <span class="dt-level--low" data-level="LOW" data-label="${%severity.low}" title="${%findingsbar.title.low}"/>
+            <span class="dt-level--info" data-level="INFO" data-label="${%severity.info}" title="${%findingsbar.title.info}"/>
+            <span class="dt-level--unassigned" data-level="UNASSIGNED" data-label="${%severity.unassigned}" title="${%findingsbar.title.unassigned}"/>
+        </div>
 
-            <div id="findings-bar" class="dt-bar" role="group" aria-label="${%findingsbar.description}" hidden="hidden">
-                <span class="dt-level--critical" data-level="CRITICAL" data-label="${%severity.critical}" title="${%findingsbar.title.critical}"/>
-                <span class="dt-level--high" data-level="HIGH" data-label="${%severity.high}" title="${%findingsbar.title.high}"/>
-                <span class="dt-level--medium" data-level="MEDIUM" data-label="${%severity.medium}" title="${%findingsbar.title.medium}"/>
-                <span class="dt-level--low" data-level="LOW" data-label="${%severity.low}" title="${%findingsbar.title.low}"/>
-                <span class="dt-level--info" data-level="INFO" data-label="${%severity.info}" title="${%findingsbar.title.info}"/>
-                <span class="dt-level--unassigned" data-level="UNASSIGNED" data-label="${%severity.unassigned}" title="${%findingsbar.title.unassigned}"/>
-            </div>
-
-            <table id="findings-table" class="table table-hover dt-results" style="width: 100%"
-                   data-link-title="${%link.title('{0}')}"
-                   data-details-label="${%details.label}"
-                   data-recommendation-label="${%recommendation.title}"
-                   data-analysis-state-label="${%analysis.state.title}"
-                   data-empty-label="${%empty.label}"
-                   data-error-label="${%error.label}">
-                <thead>
-                    <tr>
-                        <th><span class="jenkins-visually-hidden">${%details.label}</span></th>
-                        <th>${%filter.value.name}</th>
-                        <th>${%filter.value.version}</th>
-                        <th>${%filter.value.group}</th>
-                        <th>${%filter.value.vuln}</th>
-                        <th>${%filter.value.aliases}</th>
-                        <th>${%filter.value.severity}</th>
-                        <th>${%filter.value.cwe}</th>
-                    </tr>
-                </thead>
-            </table>
-        </l:main-panel>
-    </l:layout>
+        <table id="findings-table" class="table table-hover dt-results" style="width: 100%"
+               data-link-title="${%link.title('{0}')}"
+               data-details-label="${%details.label}"
+               data-recommendation-label="${%recommendation.title}"
+               data-analysis-state-label="${%analysis.state.title}"
+               data-empty-label="${%empty.label}"
+               data-error-label="${%error.label}">
+            <thead>
+                <tr>
+                    <th><span class="jenkins-visually-hidden">${%details.label}</span></th>
+                    <th>${%filter.value.name}</th>
+                    <th>${%filter.value.version}</th>
+                    <th>${%filter.value.group}</th>
+                    <th>${%filter.value.vuln}</th>
+                    <th>${%filter.value.aliases}</th>
+                    <th>${%filter.value.severity}</th>
+                    <th>${%filter.value.cwe}</th>
+                </tr>
+            </thead>
+        </table>
+    </l:run-subpage>
 </j:jelly>

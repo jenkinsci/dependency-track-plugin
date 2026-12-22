@@ -88,6 +88,26 @@ class NewPagesTest {
     }
 
     @Test
+    void resultPagesAreTabsOfTheNewBuildPage() throws Exception {
+        FreeStyleBuild b = buildWithResults();
+
+        for (String result : List.of("dependency-track-findings/", "dependency-track-violations/")) {
+            try (JenkinsRule.WebClient wc = webClient("newbuild")) {
+                HtmlPage page = wc.goTo(b.getUrl() + result);
+                assertThat((DomNode) page.querySelector(".app-build-bar__tabs")).as(result).isNotNull();
+                assertThat((DomNode) page.querySelector("#side-panel")).as(result).isNull();
+                assertThat(page.querySelector("h2").getTextContent().strip()).as(result).endsWith("Project \"my-app\"");
+            }
+            try (JenkinsRule.WebClient wc = webClient("classic")) {
+                HtmlPage page = wc.goTo(b.getUrl() + result);
+                assertThat((DomNode) page.querySelector(".app-build-bar__tabs")).as(result).isNull();
+                assertThat((DomNode) page.querySelector("#side-panel a[href$='/" + b.getUrl() + "console']")).as(result).isNotNull();
+                assertThat(page.querySelector("h1").getTextContent().strip()).as(result).endsWith("for p#1");
+            }
+        }
+    }
+
+    @Test
     void jobPageHidesTrendsOnlyWhenBothNewPagesAreOn() throws Exception {
         FreeStyleBuild b = buildWithResults();
         String job = b.getParent().getUrl();
