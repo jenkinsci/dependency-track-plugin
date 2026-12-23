@@ -30,6 +30,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.apache.commons.codec.digest.DigestUtils;
+import org.kohsuke.accmod.Restricted;
+import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.WebApp;
 
 /**
@@ -104,5 +106,16 @@ public abstract sealed class AbstractRunAction implements RunAction2, SimpleBuil
 
     public final String getCrumb() {
         return WebApp.getCurrent().getCrumbIssuer().issueCrumb();
+    }
+
+    /**
+     * Returns the build of this result, for the tabs and the side panel of the build that {@code l:run-subpage}
+     * renders around the page of this result.
+     *
+     * @return the build
+     */
+    @Restricted(NoExternalUse.class)
+    public Run<?, ?> getObject() {
+        return run;
     }
 }
