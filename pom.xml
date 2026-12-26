@@ -218,7 +218,7 @@
                             <includes>
                                 <include>bootstrap-vue.min.js</include>
                                 <include>bootstrap-vue-icons.min.js</include>
-                                <include>vue.min.js</include>
+                                <include>vue.runtime.min.js</include>
                                 <include>echarts.esm.min.js</include>
                             </includes>
                         </fileset>
@@ -307,7 +307,7 @@
                                 <resource>
                                     <directory>node_modules/vue/dist</directory>
                                     <includes>
-                                        <include>vue.min.js</include>
+                                        <include>vue.runtime.min.js</include>
                                     </includes>
                                 </resource>
                                 <resource>
@@ -363,7 +363,7 @@
                                     <files>
                                         <file>${project.build.directory}/${project.build.finalName}/js/libs/bootstrap-vue.min.js</file>
                                         <file>${project.build.directory}/${project.build.finalName}/js/libs/bootstrap-vue-icons.min.js</file>
-                                        <file>${project.build.directory}/${project.build.finalName}/js/libs/vue.min.js</file>
+                                        <file>${project.build.directory}/${project.build.finalName}/js/libs/vue.runtime.min.js</file>
                                         <file>${project.build.directory}/${project.build.finalName}/js/libs/echarts.esm.min.js</file>
                                         <file>${project.build.directory}/${project.build.finalName}/css/bootstrap.min.css</file>
                                         <file>${project.build.directory}/${project.build.finalName}/css/bootstrap-vue.min.css</file>
