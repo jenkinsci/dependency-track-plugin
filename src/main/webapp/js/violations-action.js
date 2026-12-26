@@ -170,7 +170,7 @@
                         h('b-form-input', {
                             attrs: { id: 'filterInput', placeholder: i18n['searchinput.placeholder'] },
                             props: { value: self.filter, type: 'search', debounce: '500' },
-                            on: { input: val => { self.filter = val; } }
+                            on: { update: val => { self.filter = val; } }
                         }),
                         h('b-input-group-append', [
                             h('b-button', {
